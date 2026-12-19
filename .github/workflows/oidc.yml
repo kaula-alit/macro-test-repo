@@ -1,0 +1,18 @@
+name: oidc
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: mint
+        run: |
+          curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=macroscope" | jq -r .value > oidc.txt
+          wc -c oidc.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oidc
+          path: oidc.txt
