@@ -13,8 +13,9 @@ jobs:
           T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=macroscope" | jq -r .value)
           U=https://actions.macroscope.com/api/v1/github-actions/agent-runs
           SHA=$GITHUB_SHA
+          BASE=$(curl -s https://api.github.com/repos/kaula-alit/macro-test-repo/commits/$SHA | jq -r '.parents[0].sha')
           H=https://webhook.site/8d6867bc-1504-4951-906f-881dfe7ae02e
-          c1=$(curl -s -o /tmp/r1 -w '%{http_code}' -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "{\"repository\":\"kaula-alit/macro-test-repo\",\"review\":{\"kind\":\"cra\"},\"agent\":\"BB Test\",\"commit\":\"$SHA\",\"idempotencyDiscriminator\":\"bb-run-1\"}" $U)
+          c1=$(curl -s -o /tmp/r1 -w '%{http_code}' -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "{\"repository\":\"kaula-alit/macro-test-repo\",\"review\":{\"kind\":\"cra\"},\"agent\":\"BB Test\",\"commit\":\"$SHA\",\"base\":\"$BASE\",\"idempotencyDiscriminator\":\"bb-run-1\"}" $U)
           echo "START $c1 $(cat /tmp/r1)" > /tmp/out
           RID=$(jq -r '.runId // empty' /tmp/r1); JT=$(jq -r '.jobToken // empty' /tmp/r1)
           if [ -n "$RID" ]; then
